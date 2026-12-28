@@ -1,0 +1,32 @@
+import type { Metadata, Viewport } from "next";
+import { Nunito } from "next/font/google";
+import "./globals.css";
+
+const nunito = Nunito({
+  subsets: ["latin"],
+  variable: "--font-nunito",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "TutorBoard — learn together on one board",
+    template: "%s · TutorBoard",
+  },
+  description:
+    "TutorBoard is a shared study board for peer tutoring. Tutors set a time, share a link, and students join the lobby from phone or laptop.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1f3a2e",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${nunito.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">{children}</body>
+    </html>
+  );
+}
