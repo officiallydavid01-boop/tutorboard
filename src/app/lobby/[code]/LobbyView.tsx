@@ -12,6 +12,7 @@ import { initials } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { useHydrated } from "@/lib/use-hydrated";
 import type { ClassInfo, Participant, SessionStatus } from "@/lib/types";
+import { Classroom } from "./Classroom";
 
 type Props = {
   code: string;
@@ -251,6 +252,18 @@ export function LobbyView({ code, info: initialInfo, isTutor, viewerName }: Prop
         </div>
       </header>
 
+      {isLive ? (
+        <Classroom
+          code={code}
+          info={info}
+          isTutor={isTutor}
+          viewerName={viewerName}
+          guestId={guestId}
+          onEnd={() => void changeStatus("ended")}
+          endBusy={busy === "end"}
+          endError={error}
+        />
+      ) : (
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-5 pb-16 sm:px-8">
         <section className="board-surface relative overflow-hidden rounded-[28px] p-6 text-chalk shadow-xl shadow-board/20 sm:p-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -356,34 +369,6 @@ export function LobbyView({ code, info: initialInfo, isTutor, viewerName }: Prop
                   {isTutor ? "Back to dashboard" : "Go home"}
                 </Link>
               </div>
-            ) : isLive ? (
-              <div className="rounded-3xl border border-primary/25 bg-primary/10 p-6">
-                <p className="inline-flex items-center gap-2 font-display text-xl font-extrabold text-ink">
-                  <span className="h-2 w-2 rounded-full bg-primary" />
-                  Class is live
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-ink/75">
-                  Live video, screen share and the study board arrive in the next step.
-                  For now, this page shows everyone who is in class.
-                </p>
-                {isTutor ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => changeStatus("ended")}
-                      disabled={busy !== null}
-                      className="mt-5 w-full rounded-xl border border-danger/40 bg-surface px-4 py-3 text-sm font-extrabold text-danger transition-colors hover:bg-danger/5 disabled:opacity-60"
-                    >
-                      {busy === "end" ? "Ending…" : "End class"}
-                    </button>
-                    {error && <p className="mt-2 text-sm font-semibold text-danger">{error}</p>}
-                  </>
-                ) : (
-                  <p className="mt-4 text-sm font-bold text-primary">
-                    Keep this page open. {info.tutor_name} is in class now.
-                  </p>
-                )}
-              </div>
             ) : isTutor ? (
               <div className="rounded-3xl border border-line bg-surface p-6 shadow-sm">
                 <p className="font-display text-xl font-extrabold text-ink">Your lobby is open</p>
@@ -427,6 +412,7 @@ export function LobbyView({ code, info: initialInfo, isTutor, viewerName }: Prop
           </section>
         </div>
       </div>
+      )}
     </main>
   );
 }
