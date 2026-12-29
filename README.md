@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3003.
+Open https://tutorboard-one.vercel.app.
 
 ## Access model
 
