@@ -7,6 +7,7 @@ import { Countdown } from "@/components/Countdown";
 import { CopyJoinLink } from "@/components/CopyJoinLink";
 import { LocalTime } from "@/components/LocalTime";
 import { Logo } from "@/components/Logo";
+import { ReminderButton } from "@/components/ReminderButton";
 import { setSessionStatus } from "@/app/dashboard/actions";
 import { initials } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
@@ -395,6 +396,9 @@ export function LobbyView({ code, info: initialInfo, isTutor, viewerName }: Prop
                   {busy === "start" ? "Starting…" : "Start class"}
                 </button>
                 {error && <p className="mt-2 text-sm font-semibold text-danger">{error}</p>}
+                <div className="mt-4 border-t border-line/80 pt-4">
+                  <ReminderButton code={code} guestId={null} isTutor />
+                </div>
               </div>
             ) : (
               <div className="rounded-3xl border border-line bg-surface p-6 shadow-sm">
@@ -406,6 +410,9 @@ export function LobbyView({ code, info: initialInfo, isTutor, viewerName }: Prop
                 <p className="mt-4 rounded-xl bg-note/60 px-3.5 py-2.5 text-sm font-semibold text-ink/80">
                   Tip: come back a few minutes early, so you do not miss the start.
                 </p>
+                <div className="mt-4 border-t border-line/80 pt-4">
+                  <ReminderButton code={code} guestId={member?.guestId ?? null} isTutor={false} />
+                </div>
               </div>
             )}
 
