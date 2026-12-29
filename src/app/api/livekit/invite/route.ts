@@ -87,6 +87,17 @@ export async function POST(request: Request) {
       attributes: allow ? { hand: "" } : undefined,
     });
 
+    // The Study board uses the same rule: only an invited student can draw.
+    // Keep the class record in step with the live room.
+    const { error: speakerError } = await supabase.rpc("tb_set_speaker", {
+      p_code: code,
+      p_guest_id: identity.slice("guest_".length),
+      p_speaker: allow,
+    });
+    if (speakerError) {
+      console.error("tb_set_speaker failed:", speakerError.message);
+    }
+
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

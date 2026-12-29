@@ -27,7 +27,17 @@ export function SessionActions({ sessionId, joinCode, status }: Props) {
   }
 
   if (status === "ended") {
-    return <p className="text-sm font-semibold text-muted">This class has ended.</p>;
+    return (
+      <div className="flex flex-col items-stretch gap-2 sm:items-end">
+        <Link
+          href={`/dashboard/board/${sessionId}`}
+          className="rounded-xl border border-line bg-surface px-4 py-2.5 text-center text-sm font-extrabold text-ink transition-colors hover:border-primary/50 hover:text-primary"
+        >
+          View study board
+        </Link>
+        <p className="text-sm font-semibold text-muted sm:text-right">This class has ended.</p>
+      </div>
+    );
   }
 
   return (

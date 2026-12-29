@@ -11,6 +11,7 @@ import {
 import { RoomEvent, Track, type Participant } from "livekit-client";
 import type { FormEvent, ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StudyBoard } from "@/components/StudyBoard";
 import { initials } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import type { ClassInfo } from "@/lib/types";
@@ -648,6 +649,15 @@ function RoomStage({
         </div>
 
         <aside className="flex flex-col gap-4 lg:col-span-2">
+          <StudyBoard
+            code={code}
+            sessionId={sessionId}
+            isTutor={isTutor}
+            guestId={guestId}
+            viewerName={viewerName}
+            canDraw={isTutor || canTalk}
+          />
+
           {isTutor && (
             <section className="rounded-3xl border border-line bg-surface p-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">

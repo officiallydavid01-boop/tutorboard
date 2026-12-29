@@ -362,12 +362,22 @@ export function LobbyView({ code, info: initialInfo, isTutor, viewerName }: Prop
                     ? "Nice work. Create a new class from your dashboard when you are ready."
                     : `Thanks for joining ${info.tutor_name}'s class.`}
                 </p>
-                <Link
-                  href={isTutor ? "/dashboard" : "/"}
-                  className="mt-4 inline-block rounded-xl bg-primary px-5 py-2.5 text-sm font-extrabold text-white hover:bg-primary-dark"
-                >
-                  {isTutor ? "Back to dashboard" : "Go home"}
-                </Link>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link
+                    href={isTutor ? "/dashboard" : "/"}
+                    className="inline-block rounded-xl bg-primary px-5 py-2.5 text-sm font-extrabold text-white hover:bg-primary-dark"
+                  >
+                    {isTutor ? "Back to dashboard" : "Go home"}
+                  </Link>
+                  {isTutor && (
+                    <Link
+                      href={`/dashboard/board/${info.session_id}`}
+                      className="inline-block rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-extrabold text-ink transition-colors hover:border-primary/50 hover:text-primary"
+                    >
+                      View study board
+                    </Link>
+                  )}
+                </div>
               </div>
             ) : isTutor ? (
               <div className="rounded-3xl border border-line bg-surface p-6 shadow-sm">
