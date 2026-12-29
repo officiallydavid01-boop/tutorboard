@@ -540,6 +540,33 @@ function RoomStage({
   // ---- Stage ----
   const cameraTiles = camRefs.filter((ref) => ref.publication.track);
   const screenTrack = screenRefs.find((ref) => ref.publication.track)?.publication.track;
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageFull, setStageFull] = useState(false);
+  const [canFull, setCanFull] = useState(false);
+
+  useEffect(() => {
+    // Check after the first paint, so the server and browser render the same page.
+    const check = requestAnimationFrame(() => setCanFull(Boolean(document.fullscreenEnabled)));
+    const onChange = () => setStageFull(document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => {
+      cancelAnimationFrame(check);
+      document.removeEventListener("fullscreenchange", onChange);
+    };
+  }, []);
+
+  function toggleStageFull() {
+    const el = stageRef.current;
+    if (!el) return;
+    setControlError(null);
+    if (document.fullscreenElement === el) {
+      void document.exitFullscreen().catch(() => {});
+      return;
+    }
+    void el.requestFullscreen().catch(() => {
+      setControlError("Could not open full screen. Try again.");
+    });
+  }
   const audioTracks = audioRefs
     .map((ref) => ref.publication.track)
     .filter((track): track is Track => Boolean(track));
@@ -555,35 +582,75 @@ function RoomStage({
       <div className="grid items-start gap-4 lg:grid-cols-5">
         <div className="flex flex-col gap-4 lg:col-span-3">
           <section className="board-surface overflow-hidden rounded-[26px] p-3 shadow-xl shadow-board/20 sm:p-4">
-            {screenTrack && (
-              <div className="relative mb-3 overflow-hidden rounded-2xl bg-black">
-                <VideoView track={screenTrack} className="max-h-[62vh] w-full object-contain" />
-                <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-chalk">
-                  Shared screen
-                </span>
-              </div>
-            )}
+            <div
+              ref={stageRef}
+              className={
+                stageFull
+                  ? "relative flex h-full w-full flex-col items-center justify-center gap-3 bg-board p-4"
+                  : "relative flex flex-col gap-3"
+              }
+            >
+              {(screenTrack || cameraTiles.length > 0) && canFull && (
+                <button
+                  type="button"
+                  onClick={toggleStageFull}
+                  className={`absolute z-10 rounded-full bg-black/60 px-3 py-1.5 text-xs font-extrabold text-chalk transition-colors hover:bg-black/80 ${
+                    stageFull ? "right-4 top-4" : "right-2 top-2"
+                  }`}
+                >
+                  {stageFull ? "Exit full screen" : "Full screen"}
+                </button>
+              )}
 
-            {cameraTiles.length > 0 ? (
-              <div className={`grid gap-3 ${cameraTiles.length > 1 ? "sm:grid-cols-2" : ""}`}>
-                {cameraTiles.map((trackRef) => (
-                  <CameraTile
-                    key={`${trackRef.participant.identity}-${trackRef.publication.trackSid}`}
-                    trackRef={trackRef}
+              {screenTrack && (
+                <div
+                  className={
+                    stageFull
+                      ? "relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden rounded-2xl bg-black"
+                      : "relative overflow-hidden rounded-2xl bg-black"
+                  }
+                >
+                  <VideoView
+                    track={screenTrack}
+                    className={
+                      stageFull ? "h-full w-full object-contain" : "max-h-[62vh] w-full object-contain"
+                    }
                   />
-                ))}
-              </div>
-            ) : (
-              <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-2xl bg-board-soft px-6 py-10 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-note text-lg font-extrabold text-ink">
-                  {initials(tutorPerson ? personName(tutorPerson) : "Tutor")}
-                </span>
-                <p className="font-display text-lg font-extrabold text-chalk">
-                  {tutorPerson ? personName(tutorPerson) : "Your tutor"}
-                </p>
-                <p className="text-sm text-chalk/70">Camera is off</p>
-              </div>
-            )}
+                  <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-chalk">
+                    Shared screen
+                  </span>
+                </div>
+              )}
+
+              {cameraTiles.length > 0 ? (
+                <div
+                  className={`grid w-full gap-3 ${cameraTiles.length > 1 ? "sm:grid-cols-2" : ""} ${
+                    stageFull
+                      ? screenTrack
+                        ? "max-h-[36dvh] overflow-y-auto"
+                        : "max-h-full overflow-y-auto"
+                      : ""
+                  }`}
+                >
+                  {cameraTiles.map((trackRef) => (
+                    <CameraTile
+                      key={`${trackRef.participant.identity}-${trackRef.publication.trackSid}`}
+                      trackRef={trackRef}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex min-h-[220px] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-board-soft px-6 py-10 text-center">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-note text-lg font-extrabold text-ink">
+                    {initials(tutorPerson ? personName(tutorPerson) : "Tutor")}
+                  </span>
+                  <p className="font-display text-lg font-extrabold text-chalk">
+                    {tutorPerson ? personName(tutorPerson) : "Your tutor"}
+                  </p>
+                  <p className="text-sm text-chalk/70">Camera is off</p>
+                </div>
+              )}
+            </div>
           </section>
 
           <section className="rounded-3xl border border-line bg-surface p-3.5 shadow-sm sm:p-4">

@@ -19,6 +19,9 @@ import {
   parsePoints,
   parseStroke,
   strokeHit,
+  wrapTextLines,
+  BOARD_CHAR_W,
+  BOARD_PAD,
   type BoardOp,
   type BoardPoint,
   type BoardStroke,
@@ -612,6 +615,14 @@ export function StudyBoard({
     if (!draft) return;
     const text = draft.value.trim().slice(0, 200);
     if (!text || !canDrawRef.current) return;
+    const size = BOARD_SIZES[sizeIdx].text;
+    // A long note moves left and up as needed, so the whole note stays on the board.
+    const longestPara = Math.max(1, ...text.split("\n").map((line) => line.length));
+    const need = Math.min(BOARD_W - 2 * BOARD_PAD, longestPara * size * BOARD_CHAR_W);
+    const x = Math.max(BOARD_PAD, Math.min(draft.x, Math.round(BOARD_W - BOARD_PAD - need)));
+    const lines = wrapTextLines(text, size, x, 0);
+    const blockH = lines.length * size * 1.3;
+    const y = Math.max(8, Math.min(draft.y, Math.round(BOARD_H - 8 - blockH)));
     const stroke: BoardStroke = {
       id: makeId(),
       kind: "text",
@@ -619,11 +630,11 @@ export function StudyBoard({
       authorId: identity,
       authorName: myName,
       color,
-      width: BOARD_SIZES[sizeIdx].text,
+      width: size,
       points: [],
       text,
-      x: draft.x,
-      y: draft.y,
+      x,
+      y,
     };
     void commitStroke(stroke);
   }

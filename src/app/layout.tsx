@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const nunito = Nunito({
@@ -9,13 +10,29 @@ const nunito = Nunito({
   display: "swap",
 });
 
+const description =
+  "TutorBoard is a shared study board for peer tutoring. Tutors set a time, share a link, and students join the lobby from phone or laptop.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  applicationName: "TutorBoard",
   title: {
     default: "TutorBoard — learn together on one board",
     template: "%s · TutorBoard",
   },
-  description:
-    "TutorBoard is a shared study board for peer tutoring. Tutors set a time, share a link, and students join the lobby from phone or laptop.",
+  description,
+  openGraph: {
+    type: "website",
+    siteName: "TutorBoard",
+    url: "/",
+    title: "TutorBoard — learn together on one board",
+    description,
+  },
+  twitter: {
+    card: "summary",
+    title: "TutorBoard — learn together on one board",
+    description,
+  },
 };
 
 export const viewport: Viewport = {

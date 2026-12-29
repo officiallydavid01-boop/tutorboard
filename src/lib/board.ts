@@ -6,6 +6,8 @@ export const BOARD_W = 1600;
 export const BOARD_H = 1000;
 export const BOARD_MAX_POINTS = 800;
 export const BOARD_MAX_OP_POINTS = 2000;
+export const BOARD_PAD = 10;
+export const BOARD_CHAR_W = 0.58; // average letter width, as a share of the font size
 
 export type BoardPoint = [number, number];
 export type BoardTool = "pen" | "text" | "eraser";
@@ -174,13 +176,54 @@ function distanceToSegment(
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
+// How many lines of a note fit on the board from y down.
+export function textLineRoom(size: number, y: number): number {
+  return Math.max(1, Math.floor((BOARD_H - y - 4) / (size * 1.3)));
+}
+
+// Breaks a note into lines that start at x and stay inside the board.
+// Long words are broken, and only the lines that fit the board height are kept.
+export function wrapTextLines(text: string, size: number, x: number, y: number): string[] {
+  const charW = Math.max(1, size * BOARD_CHAR_W);
+  const maxW = Math.max(size * 2, BOARD_W - x - BOARD_PAD);
+  const maxChars = Math.max(2, Math.floor(maxW / charW));
+  const lines: string[] = [];
+
+  for (const para of text.split("\n")) {
+    const words = para.split(/\s+/).filter(Boolean);
+    if (words.length === 0) {
+      lines.push("");
+      continue;
+    }
+    let line = "";
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (next.length <= maxChars) {
+        line = next;
+        continue;
+      }
+      if (line) lines.push(line);
+      let rest = word;
+      while (rest.length > maxChars) {
+        lines.push(rest.slice(0, maxChars));
+        rest = rest.slice(maxChars);
+      }
+      line = rest;
+    }
+    if (line) lines.push(line);
+  }
+
+  return lines.slice(0, textLineRoom(size, y));
+}
+
 // True when the eraser at (x, y) touches this stroke.
 export function strokeHit(stroke: BoardStroke, x: number, y: number, radius: number): boolean {
   if (stroke.kind === "text") {
-    const lines = stroke.text.split("\n").slice(0, 6);
+    const size = Math.max(10, stroke.width);
+    const lines = wrapTextLines(stroke.text, size, stroke.x, stroke.y);
     const longest = Math.max(1, ...lines.map((line) => line.length));
-    const w = longest * stroke.width * 0.58;
-    const h = lines.length * stroke.width * 1.3;
+    const w = longest * size * BOARD_CHAR_W;
+    const h = lines.length * size * 1.3;
     return (
       x >= stroke.x - radius &&
       x <= stroke.x + w + radius &&
@@ -235,9 +278,9 @@ export function paintBoard(canvas: HTMLCanvasElement, strokes: BoardStroke[]): v
       const size = Math.max(10, stroke.width);
       ctx.font = `800 ${size}px ${family}`;
       ctx.textBaseline = "top";
-      const lines = stroke.text.split("\n").slice(0, 6);
+      const lines = wrapTextLines(stroke.text, size, stroke.x, stroke.y);
       lines.forEach((line, i) => {
-        ctx.fillText(line.slice(0, 120), stroke.x, stroke.y + i * size * 1.3);
+        ctx.fillText(line, stroke.x, stroke.y + i * size * 1.3);
       });
       continue;
     }
